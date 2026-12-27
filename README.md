@@ -5,6 +5,12 @@ Andrej Karpathy's `stories260K`) on question-and-answer pairs. It squashes the w
 then builds a tape file that runs the whole model on a standard 128K Spectrum. It needs no
 SD card, extra memory or floating point.
 
+| Zadok Allen | The Archivist |
+|---|---|
+| ![Zadok Allen answering "what is a shoggoth?" and "goodbye" on a 128K Spectrum](images/zadok.gif) | ![The Archivist answering "who are you?" and "tell me a joke" on a 128K Spectrum](images/archivist.gif) |
+
+*Time-lapses from an emulated 128K Spectrum, one frame per word piece. Each answer really takes 2 to 7 minutes.*
+
 It comes with two characters:
 
 - **Zadok Allen** (`data/zadok.py`): every answer is his own dialogue from H. P. Lovecraft's
