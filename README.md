@@ -113,4 +113,4 @@ test/             emulator checks (chk.py, typed.py) and a GIF recorder (gif.py)
 - **The Shadow over Innsmouth:** published by Project Gutenberg (eBook #73181) as public domain
   in the United States, and in the public domain in the UK and EU. Check your local law.
 - **The Archivist's lines:** newly written for this kit.
-- **Licence:** the kit itself has none yet. Add one before publishing it.
+- **Licence:** the kit's code and the Archivist's lines are under the MIT licence (see `LICENSE`).
