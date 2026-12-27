@@ -1,0 +1,12 @@
+__pycache__/
+*.pt
+*.bin
+corpus.jsonl
+full.asm
+full.sym
+code.bin
+layout.inc
+units.json
+*.z80
+*.tap
+source/*.txt

@@ -1,0 +1,9 @@
+{
+  "name": "zadok",
+  "data": "data/zadok.py",
+  "title": "ZADOK ALLEN",
+  "ask": ["Ask old Zadok something,", "or press ENTER"],
+  "default": "what happened at the reef?",
+  "loading": "Hey, Mister!",
+  "temperature": 0.3
+}

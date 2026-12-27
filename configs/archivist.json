@@ -1,0 +1,9 @@
+{
+  "name": "archivist",
+  "data": "data/archivist.py",
+  "title": "ARCHIVIST",
+  "ask": ["Ask the archivist a question,", "or press ENTER"],
+  "default": "who are you?",
+  "loading": "Opening the restricted room...",
+  "temperature": 0.3
+}
