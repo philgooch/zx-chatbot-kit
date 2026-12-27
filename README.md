@@ -14,6 +14,12 @@ It comes with two characters:
 
 `config.json` chooses which one to build. It's set to Zadok; copy `configs/archivist.json` over it to build the Archivist.
 
+## Just want to try it?
+
+Ready-built tapes and snapshots for both characters are on the repository's **Releases** page.
+Open the `.z80` snapshot in a 128K emulator such as Fuse to start instantly, or load the `.tap`
+with **Tape Loader** from the 128K menu.
+
 ## What you need
 
 - Python 3.10 or later, with `pip install torch numpy pillow`
@@ -33,6 +39,33 @@ It comes with two characters:
 The result is `NAME.tap` (`zadok.tap` or `archivist.tap`). Load it on a 128K Spectrum, or a
 128K emulator such as Fuse, using **Tape Loader** from the 128K menu. Don't use 48 BASIC:
 it locks the memory paging that this program depends on.
+
+## Making an instant-loading snapshot (.z80)
+
+A `.z80` file is a snapshot: a saved copy of the Spectrum's whole memory and processor state,
+including all eight 128K memory banks and the setting for which bank is paged in. Opening one
+puts the machine back exactly as it was, so there's no tape loading. There are two ways to make
+one.
+
+**With SkoolKit.** `run_all.sh` does this automatically as step 8 if SkoolKit is installed.
+
+```sh
+pip install skoolkit
+tap2sna.py -c machine=128 -c finish-tape=0 --start 32768 zadok.tap zadok.z80
+```
+
+This loads the tape through the real 128K ROM in a simulated Spectrum, so the BASIC loader
+runs and every block lands in its bank. It then saves the result.
+
+- `machine=128` emulates a 128K Spectrum, so the snapshot includes all eight banks and the
+  paging setting. Without it you'd get a 48K snapshot with most of the model missing.
+- `--start 32768` makes the snapshot start at the engine's entry point, which is why it starts
+  instantly.
+- `finish-tape=0` is SkoolKit's default handling of the end of the tape. Leave it as it is.
+
+**By hand in an emulator.** Load the `.tap` with Tape Loader from the 128K menu. When the
+question prompt appears, save a snapshot (in Fuse: **File > Save Snapshot**, choosing `.z80`
+or `.szx`). The snapshot then opens at the question prompt and behaves the same.
 
 ## The steps
 
