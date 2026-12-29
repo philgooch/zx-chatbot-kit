@@ -17,3 +17,5 @@ source/*.txt
 48k/*.gif
 !48k/zadok48.tap
 !48k/zadok48.z80
+!48k/archivist48.tap
+!48k/archivist48.z80

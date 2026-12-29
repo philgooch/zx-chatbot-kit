@@ -23,8 +23,8 @@ It comes with two characters:
 ## Just want to try it?
 
 Ready-built tapes and snapshots for both characters are on the repository's **Releases** page.
-The 48K Zadok's tape and snapshot (`zadok48.tap` and `zadok48.z80`) are in the `48k` folder.
-They run on a 48K Spectrum too.
+The 48K versions' tapes and snapshots (`zadok48.tap`, `zadok48.z80`, `archivist48.tap` and
+`archivist48.z80`) are in the `48k` folder. They run on a 48K Spectrum too.
 Open the `.z80` snapshot in a 128K emulator such as Fuse to start instantly, or load the `.tap`
 with **Tape Loader** from the 128K menu.
 
@@ -130,15 +130,17 @@ too. Some limits:
 - **Tokeniser:** the Z80 tokenises your typing with the same joining rules as `tok.py`, then
   adds a separator token. The answer starts after the separator and stops at an end token.
 
-## The 48K version: Zadok on an unexpanded 48K Spectrum
+## The 48K version: both characters on an unexpanded 48K Spectrum
 
-The `48k` folder builds a much smaller Zadok that needs no memory paging, so it runs on any
-48K Spectrum (and on a 128K one in 48 BASIC). It has 40,388 parameters, about a sixth of the
-128K model.
+The `48k` folder builds much smaller versions that need no memory paging, so they run on any
+48K Spectrum (and on a 128K one in 48 BASIC). Zadok has 40,388 parameters and the Archivist
+41,220, about a sixth of the 128K models.
 
-![Zadok Allen answering "what is a shoggoth?" and "goodbye" on a 48K Spectrum](images/zadok48.gif)
+| Zadok Allen, 48K | The Archivist, 48K |
+|---|---|
+| ![Zadok Allen answering "what is a shoggoth?" and "goodbye" on a 48K Spectrum](images/zadok48.gif) | ![The Archivist answering "what is a shoggoth?" and "tell me about innsmouth" on a 48K Spectrum](images/archivist48.gif) |
 
-*Time-lapse from an emulated 48K Spectrum, one frame per word. Each answer really takes 1 to 3 minutes.*
+*Time-lapses from an emulated 48K Spectrum, one frame per word. Each answer really takes 1 to 3 minutes.*
 
 It follows the design of [MacroStories](https://huggingface.co/raincandy-u/MacroStories) as
 described on its model card: a single transformer block that the model runs four times, with the
@@ -147,16 +149,18 @@ same weights each time. None of MacroStories' code or weights are used. The rest
 - **Model:** a 32-wide model dimension, two attention heads sharing one 16-wide key/value head, a
   48-wide SwiGLU feed-forward layer, rotary positions and RMS norm. Passes 2 to 4 also use a
   *value residual*, which mixes in the first pass's values (in fixed 64ths).
-- **Vocabulary:** 1,019 whole words: every word that appears at least 20 times in the training
-  text. Its matrix doubles as the output layer and holds 32,608 of the parameters.
+- **Vocabulary:** whole words. Zadok has 1,019: every word that appears at least 20 times in
+  the training text. The Archivist has 1,045 (see below). The vocabulary matrix doubles as the
+  output layer and holds most of the parameters (32,608 of Zadok's).
 - **Weights:** 4 bits each, with a scale for each row. Each pass has its own fixed-point scales
   and tables, although it shares the weights. That's 20,144 bytes of weights in all.
-- **Memory:** the engine, weights, vocabulary and tables fill 5CD0h to DE35h. The remembered
-  keys and values for 64 positions (four passes of 1K) sit at E200h, and the page-aligned tables
-  above that. About 970 bytes are spare.
+- **Memory:** the engine, weights, vocabulary and tables start at 5CD0h and end at DE35h for
+  Zadok or E134h for the Archivist. The remembered keys and values for 64 positions (four passes
+  of 1K) sit at E200h, and the page-aligned tables above that. Zadok leaves about 970 bytes spare,
+  the Archivist about 200.
 - **Matrix arithmetic:** for each input there's a 16-entry table of its 16 possible weighted
   values, so each 4-bit weight costs one lookup and one add. All 32 inputs' tables fit in 1K.
-- **Speed:** about 3.2 seconds per word, so a typical answer takes 1 to 3 minutes.
+- **Speed:** about 3 to 4 seconds per word, so a typical answer takes 1 to 3 minutes.
 - **Typing:** the Z80 splits what you type into words and punctuation and looks each one up,
   capitals or not. A word it doesn't know becomes the "unknown" token, as it did in training.
 - **Display:** it puts the spaces back, with none before punctuation, and starts each sentence
@@ -165,33 +169,46 @@ same weights each time. None of MacroStories' code or weights are used. The rest
 - **Memory length:** 64 tokens, so the question, answer and three special tokens must fit
   in 64 words and punctuation marks.
 
-Its word-perfect rate is a little lower than the 128K model's. In the Python copy of the Z80's
-arithmetic, 84 of 100 held-out questions got one of Zadok's lines for that question back
+Zadok's word-perfect rate is a little lower than the 128K model's. In the Python copy of the
+Z80's arithmetic, 84 of 100 held-out questions got one of Zadok's lines for that question back
 word for word. The rest mostly drift partway through a line, or pick a line that fits less well.
 
-To build it (about 45 minutes on two cores):
+**The 48K Archivist** uses a cut-down set of his lines. The full set needs about 1,640 words,
+which would take about 14K more memory than there is. `data/archivist48.py` makes the same
+conversations as `data/archivist.py`, then drops sentences, least-used words first, until the
+answers use only 900 different words. Every subject keeps its description, where it is, and one
+fact, and every everyday subject and greeting keeps at least one answer. About a fifth of the
+sentences go, mostly extra facts, jokes, stories and asides. Training then keeps every answer
+word and adds the 141 commonest question words, including the usual misspellings of the
+names. Anything else you type becomes the "unknown" token.
+
+He is less reliable than Zadok, because his answers are built from parts in many combinations.
+In the Python copy of the Z80's arithmetic, 82 of 100 held-out answers were made entirely of his
+real sentences. The rest drift into nonsense partway through, most often when asked for a joke.
+
+To build either one (45 to 60 minutes on two cores):
 
 ```sh
 cd 48k
-sh run48.sh ../configs/zadok.json
+sh run48.sh ../configs/zadok.json        # or ../configs/archivist.json
 ```
+
+The settings for the 48K Archivist are in `configs/archivist.json`: `data48` (the cut-down
+conversation script), `max_words_48` (1,045 words, which is what fits) and `fp_minutes_48`
+(20 minutes of full-precision training, against Zadok's 9).
 
 | Step | Command (in `48k`) | What it does |
 |---|---|---|
-| 1 | `ZADOK_SRC=../source/pg73181.txt python3 ../data/zadok.py 300000 1 > corpus.jsonl` | The training conversations, as for the 128K version |
-| 2-3 | `python3 train48.py 9` | Builds the word vocabulary and trains in full precision for 9 minutes (`fp48.pt`) |
+| 1 | `ZADOK_SRC=../source/pg73181.txt python3 ../data/zadok.py 300000 1 > corpus.jsonl` | The training conversations, as for the 128K version. For the Archivist: `python3 ../data/archivist48.py 300000 1 > corpus.jsonl` |
+| 2-3 | `python3 train48.py 9` | Builds the word vocabulary and trains in full precision for 9 minutes (`fp48.pt`). For the Archivist: `python3 train48.py 20 1045`, which also caps the vocabulary at 1,045 words |
 | 4-5 | `python3 qat48.py 1 8` … `python3 qat48.py 4 8` | Measures the number ranges (`units48.json`), then four rounds of 4-bit retraining (`q48_1.pt` … `q48_4.pt`) |
 | 6 | `python3 int48.py q48_4.pt` | The exact Python copy of the Z80's arithmetic: answer loss, overflow check, and a word-perfect count on 50 questions |
-| 7 | `python3 build48.py q48_4.pt ../configs/zadok.json` | Packs everything into 48K, assembles the engine and writes `zadok48.tap`, plus `zadok48.asm`, the complete source |
+| 7 | `python3 build48.py q48_4.pt ../configs/zadok.json` | Packs everything into 48K, assembles the engine and writes `zadok48.tap`, plus `zadok48.asm`, the complete source. It stops with a message if the vocabulary doesn't fit. |
 | 8 | `tap2sna.py -c finish-tape=0 --start START zadok48.tap zadok48.z80`, then `python3 test/chk48.py ../configs/zadok.json '["hello"]'` | Makes a 48K snapshot (`build48.py` prints the exact command) and checks the answers match Python token for token |
 
 The tape loads with `LOAD ""` on a 48K Spectrum, or **Tape Loader** on a 128K one. A short BASIC
 program loads a small loader into the printer buffer. That reads the two main blocks, which
 have no headers, straight into place.
-
-The Archivist doesn't fit this version yet. Its lines are newly written and much more varied, so
-it needs about 1,640 words, against Zadok's 1,019, and the extra words alone would take about
-14K more memory.
 
 ## Files
 
@@ -200,7 +217,7 @@ run_all.sh        every step in order
 config.json       which character, and its title, prompts and sampling temperature
 configs/          ready-made settings for Zadok and the Archivist
 source/           put pg73181.txt here (not included: download it from Project Gutenberg)
-data/             the training-conversation scripts
+data/             the training-conversation scripts (archivist48.py is the cut-down 48K set)
 tok.py            step 2      model.py   the model in PyTorch (used by every step)
 train.py          step 3      calib.py   step 4
 qat.py            step 5      intm.py    step 6

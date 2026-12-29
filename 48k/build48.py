@@ -72,7 +72,7 @@ def asm(L):
             rows += f'        ld   a,{r}\n        and  {half}\n' + (f'        or   {extra}\n' if extra else '') + \
                     f'        ld   l,a\n        ld   h,{page}\n        ld   e,(hl)\n        inc  h\n        ld   d,(hl)\n        add  ix,de\n'
     ui = open('engine/ui48.asm').read(); pad = lambda t: t[:32].ljust(32)
-    for k, v in {'TITLE': pad(cfg['title'][:13].ljust(15) + '40,388 parameters'), 'ASK1': pad(cfg['ask'][0]), 'ASK2': pad(cfg['ask'][1]),
+    for k, v in {'TITLE': pad(cfg['title'][:13].ljust(15) + '{:,} parameters'.format(V * 32 + 7780)), 'ASK1': pad(cfg['ask'][0]), 'ASK2': pad(cfg['ask'][1]),
                  'DEFAULT': cfg['default'][:62]}.items(): ui = ui.replace('{{' + k + '}}', v)
     s = open('engine/llama48.asm').read().replace('        include "layout48.inc"\n', inc).replace('        include "rows48.inc"\n', rows).replace('        include "ui48.asm"\n', ui)
     open('full48.asm', 'w').write(s); subprocess.run('pasmo full48.asm code48.bin full48.sym', shell=True, check=True)

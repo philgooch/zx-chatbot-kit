@@ -1,16 +1,20 @@
 """Step 3 (48K): train the looped model in full precision (fp48.pt): one transformer block run four times with
 the same weights (the MacroStories design), with a value residual, rotary positions, RMS norm, SwiGLU, and a
 whole-word vocabulary whose matrix doubles as the output layer.
-Usage: python3 train48.py MINUTES"""
+Usage: python3 train48.py MINUTES [MAXWORDS]
+MAXWORDS caps the vocabulary to fit in memory: every word the answers use is kept, then the commonest
+question words. Words that are left out become the "unknown" token."""
 import sys, json, re, time, collections, math, random, torch, torch.nn as nn, torch.nn.functional as F
 torch.set_num_threads(2)
-mins = float(sys.argv[1]); name = 'fp'; D, H = 32, 48
+mins = float(sys.argv[1]); maxw = int(sys.argv[2]) if len(sys.argv) > 2 else 10 ** 9; name = 'fp'; D, H = 32, 48
 LOOPS, HD, NQ = 4, 16, D // 16
 L = [json.loads(l) for l in open('corpus.jsonl')]
 random.Random(0).shuffle(L); val = L[:300]; L = L[300:]
 tok = lambda s: re.findall(r"[a-z0-9']+|[^\sa-z0-9']", s.lower())
 cnt = collections.Counter(w for q, a in L[:100000] for w in tok(q) + tok(a))
-vocab = ['<pad>', '<s>', '</s>', '<sep>', '<unk>'] + sorted(w for w, n in cnt.items() if n >= 20)   # words seen at least 20 times
+inans = set(w for q, a in L[:100000] for w in tok(a))
+ws = sorted((w for w, n in cnt.items() if n >= 20), key=lambda w: (w not in inans, -cnt[w], w))   # words seen at least 20 times,
+vocab = ['<pad>', '<s>', '</s>', '<sep>', '<unk>'] + sorted(ws[:maxw - 5])                         # answer words first
 ix = {w: i for i, w in enumerate(vocab)}
 enc = lambda s: [ix.get(w, 4) for w in tok(s)]
 SEP = 3
