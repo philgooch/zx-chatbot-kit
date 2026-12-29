@@ -10,3 +10,10 @@ units.json
 *.z80
 *.tap
 source/*.txt
+48k/full48.*
+48k/ld48.asm
+48k/*48.asm
+48k/*48.json
+48k/*.gif
+!48k/zadok48.tap
+!48k/zadok48.z80
